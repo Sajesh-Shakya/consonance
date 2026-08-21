@@ -105,30 +105,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterArchive }) => {
                   <MaterialIcon icon="play_circle" />
                 </a>
               </div>
-              <div className="mt-10 grid grid-cols-3 gap-4 reveal stagger-3">
-                <div className="p-4 rounded-xl bg-surface-container-low border border-outline-variant/50">
-                  <p className="font-display text-3xl text-primary">1200+</p>
-                  <p className="mt-1 text-xs font-label uppercase tracking-[0.14em] text-on-surface-variant">Verified citations</p>
-                </div>
-                <div className="p-4 rounded-xl bg-surface-container-low border border-outline-variant/50">
-                  <p className="font-display text-3xl text-primary">80+</p>
-                  <p className="mt-1 text-xs font-label uppercase tracking-[0.14em] text-on-surface-variant">Active researchers</p>
-                </div>
-                <div className="p-4 rounded-xl bg-surface-container-low border border-outline-variant/50">
-                  <p className="font-display text-3xl text-primary">24</p>
-                  <p className="mt-1 text-xs font-label uppercase tracking-[0.14em] text-on-surface-variant">Live policy threads</p>
-                </div>
-              </div>
             </div>
 
             <div className="relative reveal stagger-2">
               <div className="absolute -inset-4 -z-10 rounded-2xl bg-gradient-to-br from-secondary-container/60 via-surface to-primary/15 blur-2xl" />
               <div className="rounded-2xl border border-outline-variant/50 bg-white/85 backdrop-blur-sm overflow-hidden shadow-[0_25px_60px_-40px_rgba(0,10,30,0.55)]">
                 <div className="px-6 py-4 border-b border-outline-variant/40 flex items-center justify-between">
-                  <span className="font-label text-xs uppercase tracking-[0.16em] text-on-surface-variant">Live Thread</span>
-                  <span className="inline-flex items-center gap-1 text-xs font-label text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full">
-                    <MaterialIcon icon="circle" size="sm" className="text-[10px]" />
-                    Active
+                  <span className="font-label text-xs uppercase tracking-[0.16em] text-on-surface-variant">Example Thread</span>
+                  <span className="inline-flex items-center gap-1 text-xs font-label text-on-surface-variant bg-surface-container-low px-2 py-1 rounded-full">
+                    <MaterialIcon icon="visibility" size="sm" className="text-[10px]" />
+                    Illustrative
                   </span>
                 </div>
                 <div className="p-6 space-y-5">

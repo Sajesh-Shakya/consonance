@@ -12,13 +12,23 @@ const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? 'http://127.0.0.1:8000';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers ?? {}),
-    },
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(init?.headers ?? {}),
+      },
+    });
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error(
+        'Could not reach the Consonance backend — it may be starting up or unreachable.',
+      );
+    }
+    throw error;
+  }
 
   if (!response.ok) {
     const text = await response.text();
@@ -34,15 +44,6 @@ export async function fetchPolicies(): Promise<CursorPage<Policy>> {
 
 export async function fetchArguments(policyId: string): Promise<CursorPage<Argument>> {
   return request<CursorPage<Argument>>(`/v1/policies/${policyId}/arguments?sort=top&limit=100`);
-}
-
-export async function fetchArgumentsBySide(
-  policyId: string,
-  side: DebateSide,
-): Promise<CursorPage<Argument>> {
-  return request<CursorPage<Argument>>(
-    `/v1/policies/${policyId}/arguments?sort=top&side=${side}&limit=100`,
-  );
 }
 
 export async function createArgument(payload: {

@@ -48,7 +48,11 @@ export const Header: React.FC<HeaderProps> = ({
             menu
           </button>
           <div className="h-6 w-[1px] bg-outline-variant/60" />
-          <button className="flex items-center gap-2 font-label text-sm font-medium text-primary bg-surface-container-low px-3 py-1.5 rounded-lg hover:bg-secondary-container/25 transition-colors focus-visible:focus-ring">
+          <button
+            disabled
+            title="Coming soon"
+            className="flex items-center gap-2 font-label text-sm font-medium text-on-surface-variant bg-surface-container-low px-3 py-1.5 rounded-lg opacity-60 cursor-not-allowed"
+          >
             <MaterialIcon icon="account_circle" />
             Sign In
           </button>

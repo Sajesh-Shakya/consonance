@@ -505,38 +505,6 @@ export const DiscussionPage: React.FC<DiscussionPageProps> = ({
             </div>
           </div>
 
-          {policy.partyPositions && policy.partyPositions.length > 0 && (
-            <div className="mt-8 bg-white/10 border border-white/10 rounded-xl p-5 relative z-10">
-              <h3 className="font-label text-xs uppercase tracking-widest text-slate-300 mb-4">Party Positions</h3>
-              <div className="space-y-3">
-                {policy.partyPositions.map((position) => {
-                  const barColor =
-                    position.stance === 'support'
-                      ? 'bg-emerald-400'
-                      : position.stance === 'oppose'
-                        ? 'bg-rose-400'
-                        : position.stance === 'mixed'
-                          ? 'bg-amber-300'
-                          : 'bg-slate-300';
-
-                  return (
-                    <div key={`${policy.id}-${position.party}`}>
-                      <div className="flex items-center justify-between text-sm mb-1">
-                        <span className="text-slate-100">{position.party}</span>
-                        <span className="text-secondary-container font-semibold">{position.percent}%</span>
-                      </div>
-                      <div className="h-2 bg-white/20 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full ${barColor} rounded-full`}
-                          style={{ width: `${Math.max(4, Math.min(100, position.percent))}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         </section>
 
         <section className="bg-surface-container-low rounded-xl p-8 mb-10 border border-outline-variant/20 shadow-sm reveal stagger-1">
