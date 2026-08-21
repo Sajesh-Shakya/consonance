@@ -1,6 +1,13 @@
 # Consonance
 
-Consonance is a full-stack MVP for structured public-policy deliberation.
+**Live demo:** https://consonance-liart.vercel.app
+(backend API: https://consonance-backend.onrender.com — free-tier Render
+instance, may take ~30s to wake up on first request after inactivity)
+
+Consonance is a full-stack MVP for structured public-policy deliberation:
+a place to compare evidence for and against a policy question, add
+structured arguments with citations, vote, and discuss — instead of an
+unstructured comment thread.
 
 It includes:
 - a React + TypeScript frontend with a landing page, policy archive, and discussion workspace
@@ -37,8 +44,9 @@ Main user flows:
 ## Tech Stack
 
 - Frontend: React 18, TypeScript, Vite, Tailwind CSS
-- Backend: FastAPI, SQLAlchemy async, SQLite, Pydantic v2
-- AI integration: OpenAI (optional; deterministic fallback behavior when key is missing)
+- Backend: FastAPI, SQLAlchemy async, Pydantic v2
+- Database: Postgres in production (Render); SQLite for local dev and tests
+- AI integration: OpenAI/OpenRouter-compatible (optional; deterministic fallback behavior when key is missing)
 
 ## Prerequisites
 
@@ -80,11 +88,14 @@ Frontend runs at `http://localhost:3000` by default.
 
 ### Frontend env (`frontend/.env`)
 
-- `VITE_API_BASE_URL` (default in example: `http://127.0.0.1:8000`)
+- `VITE_API_BASE_URL` (default in example: `http://127.0.0.1:8000`; set to
+  the deployed backend URL in production)
 
 ### Backend env (`backend/.env`)
 
-- `DATABASE_URL` (default: `sqlite+aiosqlite:///./consonance.db`)
+- `DATABASE_URL` (default for local dev: `sqlite+aiosqlite:///./consonance.db`;
+  production uses `postgresql+asyncpg://...` — note the `+asyncpg` driver
+  suffix, which most hosting dashboards' copy-paste connection strings omit)
 - `OPENAI_API_KEY` (optional)
 - `OPENAI_MODEL` (default: `gpt-4o-mini`)
 - `FRONTEND_ORIGIN` (default: `http://localhost:3000`)
@@ -146,7 +157,10 @@ For request/response details, use live docs at `http://127.0.0.1:8000/docs`.
 
 ## Data and Persistence
 
-- default DB is SQLite file at `backend/consonance.db`
+- local dev default: SQLite file at `backend/consonance.db`
+- production: Postgres (see `DATABASE_URL` above) — required because most
+  free-tier PaaS hosting (including Render's free web service tier) has no
+  persistent disk, so a SQLite file would be wiped on every redeploy/restart
 - SQLAlchemy models and Alembic migration live under `backend/app/models` and `backend/alembic`
 - app startup creates tables via metadata as part of FastAPI lifespan
 
@@ -167,6 +181,26 @@ cd backend && uv run pytest
 - Backend-focused setup/details: `backend/README.md`
 - Domain/schema notes: `schemas.md`
 - Product and implementation notes: `masterplan.md`, `implementation.md`
+
+## Known Limitations
+
+- **No real authentication** — every write uses a hardcoded
+  `mock-user-001`; anyone can post/vote/comment as this user
+- **No admin/delete capability** — no update or delete endpoints exist
+  for policies, arguments, or comments; content is create/read-only
+  once written
+- **Source credibility scoring is a stub** — `credibility_score` on every
+  source is hardcoded to `0.5`; no real scoring engine exists yet
+- **No debate-tree rendering** — the schema supports threaded replies
+  (`parent_argument_id` / `relation_to_parent`) but the UI only shows a
+  flat for/against list
+- **`POST /v1/sources` is unused** — the endpoint exists but the frontend
+  doesn't call it; sources are currently just free-text in
+  `counterarguments_addressed`
+- **Free-tier hosting caveats**: the Render backend spins down after
+  inactivity (cold start ~30s on first request), and Render's free
+  Postgres plan auto-deletes 30 days after creation — a paid plan or
+  migration is needed before then to avoid data loss
 
 ## Status
 

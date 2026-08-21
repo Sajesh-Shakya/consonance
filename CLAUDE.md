@@ -1,20 +1,36 @@
 # Consonance — active development
 
 ## Where things stand
-Frontend is live on Vercel. Backend is **not yet deployed** — Postgres
-database is created on Render; the web service itself still needs to be
-created (env vars, build/start commands), then wire `VITE_API_BASE_URL`
-on Vercel and `FRONTEND_ORIGINS` on Render to match. Treat finishing that
-as an open task, not background context — until it's done, the live URL
-doesn't actually work end-to-end.
+**Fully deployed and live end-to-end, as of 2026-08-21:**
+- Frontend: https://consonance-liart.vercel.app (Vercel)
+- Backend: https://consonance-backend.onrender.com (Render, Frankfurt)
+- DB: Postgres on Render (also Frankfurt, same free workspace)
+
+`VITE_API_BASE_URL` (Vercel) and `FRONTEND_ORIGINS` (Render, covering all
+three Vercel domain variants + localhost) are wired and confirmed working.
+Full smoke test passed: policy creation → argument → vote → comment, all
+persisted and re-readable from Postgres, through the real deployed API
+with proper CORS from the real frontend origin.
 
 Backend was switched from SQLite-on-disk to Postgres before first deploy
 (Render's free tier has no persistent disk, and Postgres is the better
 long-term architecture anyway — not a workaround). `asyncpg` is now a
-dependency; `DATABASE_URL` in production must use the
-`postgresql+asyncpg://` scheme, not the driver-less URL Render's dashboard
-copies by default. Local dev still defaults to SQLite (untouched, still
-correct for fast local runs and test isolation).
+dependency; `DATABASE_URL` in production uses the `postgresql+asyncpg://`
+scheme (Render's dashboard copies a driver-less URL by default — had to be
+edited). Local dev still defaults to SQLite (untouched, still correct for
+fast local runs and test isolation).
+
+**Time-sensitive follow-up:** the Render Postgres instance is on the free
+plan, which auto-deletes 30 days after creation (created 2026-08-08 →
+expires ~2026-09-07). Before then, either upgrade to a paid Render Postgres
+plan or migrate to a different always-on free option (Supabase/Neon) —
+otherwise the live site will lose its database.
+
+**Known cleanup item:** a "Smoke Test Policy" (with one test argument/
+vote/comment) exists in the live production DB from the deploy smoke
+test. Left in place deliberately (no delete/admin endpoint exists yet to
+remove it, and it's clearly labeled as test content) — clean up manually
+via Render's Postgres console, or once an admin/delete endpoint exists.
 
 Known limitations already identified (don't rediscover these, build on them):
 - No real auth — every write uses a hardcoded `mock-user-001`.
@@ -26,6 +42,10 @@ Known limitations already identified (don't rediscover these, build on them):
 - Fabricated placeholder content (fake stats, party-position bars) was
   already stripped from the landing page and policy cards — don't
   reintroduce invented numbers presented as real data anywhere else either.
+- No update/delete endpoints exist anywhere in the API (policies,
+  arguments, comments) — every resource is create/read-only once
+  written. No admin capability at all. Worth building once real auth
+  exists (delete should probably be author- or admin-gated, not open).
 
 ## Goal now
 This is no longer a deploy-only task — build real improvements on top of
