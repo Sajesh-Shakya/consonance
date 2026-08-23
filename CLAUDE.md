@@ -1,36 +1,37 @@
 # Consonance — active development
 
 ## Where things stand
-**Fully deployed and live end-to-end, as of 2026-08-21:**
+**Fully deployed and live end-to-end, as of 2026-08-23:**
 - Frontend: https://consonance-liart.vercel.app (Vercel)
 - Backend: https://consonance-backend.onrender.com (Render, Frankfurt)
-- DB: Postgres on Render (also Frankfurt, same free workspace)
+- DB: Postgres on Neon (eu-central-1/Frankfurt) — see "Why Neon" note in
+  README's Data and Persistence section
 
 `VITE_API_BASE_URL` (Vercel) and `FRONTEND_ORIGINS` (Render, covering all
 three Vercel domain variants + localhost) are wired and confirmed working.
-Full smoke test passed: policy creation → argument → vote → comment, all
-persisted and re-readable from Postgres, through the real deployed API
-with proper CORS from the real frontend origin.
+Full smoke test passed against the Neon-backed DB: policy creation →
+argument → vote → comment, all persisted and re-readable, through the
+real deployed API with proper CORS from the real frontend origin. Test
+data was created and cleaned up directly afterward (Neon's host is
+externally reachable, unlike Render's internal-only Postgres hostname).
 
-Backend was switched from SQLite-on-disk to Postgres before first deploy
-(Render's free tier has no persistent disk, and Postgres is the better
-long-term architecture anyway — not a workaround). `asyncpg` is now a
-dependency; `DATABASE_URL` in production uses the `postgresql+asyncpg://`
-scheme (Render's dashboard copies a driver-less URL by default — had to be
-edited). Local dev still defaults to SQLite (untouched, still correct for
-fast local runs and test isolation).
+Backend runs Postgres in production via `asyncpg`; `DATABASE_URL` uses
+the `postgresql+asyncpg://` scheme. `app/database.py` has a
+`_normalize_asyncpg_url()` helper that translates libpq-style query
+params (`sslmode`, `channel_binding` — what managed-Postgres dashboards
+copy by default) into what asyncpg actually understands, so any standard
+connection string from Neon/Supabase/etc. works without hand-editing.
+Local dev still defaults to SQLite (untouched, correct for fast local
+runs and test isolation).
 
-**Time-sensitive follow-up:** the Render Postgres instance is on the free
-plan, which auto-deletes 30 days after creation (created 2026-08-08 →
-expires ~2026-09-07). Before then, either upgrade to a paid Render Postgres
-plan or migrate to a different always-on free option (Supabase/Neon) —
-otherwise the live site will lose its database.
-
-**Known cleanup item:** a "Smoke Test Policy" (with one test argument/
-vote/comment) exists in the live production DB from the deploy smoke
-test. Left in place deliberately (no delete/admin endpoint exists yet to
-remove it, and it's clearly labeled as test content) — clean up manually
-via Render's Postgres console, or once an admin/delete endpoint exists.
+**DB history**: originally deployed against Render's free Postgres
+(2026-08-08), which auto-deletes 30 days after creation — migrated to
+Neon's free tier (2026-08-23) since it doesn't expire. The original
+Render Postgres instance (`dpg-d9rerp8n74is73emgr40-a`) is still sitting
+in the Render workspace, unused, containing only leftover smoke-test data
+("Smoke Test Policy") — nothing points to it anymore. Left alone
+deliberately (user's call); it will auto-delete itself around
+2026-09-07, or can be deleted manually anytime before then.
 
 Known limitations already identified (don't rediscover these, build on them):
 - No real auth — every write uses a hardcoded `mock-user-001`.
