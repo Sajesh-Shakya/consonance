@@ -158,11 +158,29 @@ For request/response details, use live docs at `http://127.0.0.1:8000/docs`.
 ## Data and Persistence
 
 - local dev default: SQLite file at `backend/consonance.db`
-- production: Postgres (see `DATABASE_URL` above) — required because most
-  free-tier PaaS hosting (including Render's free web service tier) has no
-  persistent disk, so a SQLite file would be wiped on every redeploy/restart
+- production: Postgres, hosted on [Neon](https://neon.com) (see `DATABASE_URL`
+  above) — required because most free-tier PaaS hosting (including Render's
+  free web service tier) has no persistent disk, so a SQLite file would be
+  wiped on every redeploy/restart
 - SQLAlchemy models and Alembic migration live under `backend/app/models` and `backend/alembic`
 - app startup creates tables via metadata as part of FastAPI lifespan
+
+### Why Neon, not Render Postgres (note for future projects)
+
+Render's *app hosting* (web services) and Render's *Postgres hosting* are
+separate products with separate free-tier terms. Render's free Postgres
+plan auto-deletes the whole database 30 days after creation — fine for a
+demo you'll tear down, not for anything meant to stay up. Neon is a
+Postgres-only host with a free tier that's actually permanent (no
+credit-card requirement, no expiry, scales compute to zero when idle
+rather than pausing/deleting) — worth defaulting to for any project's
+database, independent of wherever the app server itself is hosted. When
+wiring it up, keep the database in the same region as the app server
+(here: Frankfurt, matching the Render backend) — every request that
+touches the DB is a real network round-trip, and same-region keeps that
+round-trip small. Supabase is a comparable alternative but pauses free
+projects after 7 days of inactivity, requiring manual resume — worse for
+a link meant to just work when someone clicks it.
 
 ## Testing and Validation
 
